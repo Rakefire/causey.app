@@ -32,7 +32,7 @@
         {% endfor %} {% for form in column.forms %}
         <form
           method="post"
-          action="{{ form.action }}"
+          action="{% if form.causey_api_path %}{{ site.causey_api_url }}{{ form.causey_api_path }}{% else %}{{ form.action }}{% endif %}"
           {%
           if
           form.async

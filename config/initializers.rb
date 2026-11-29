@@ -4,6 +4,11 @@
 Bridgetown.configure do |config|
   url "https://www.causey.app"
   template_engine "liquid"
+
+  # Where the sign-up forms post (Causey's /newsletter_signup/:newsletter).
+  # Causey accepts them only from www.causey.app, or from localhost when Causey
+  # runs in development, so a local site posts to the local app.
+  config.causey_api_url = ENV.fetch("CAUSEY_API_URL") { Bridgetown.env.production? ? "https://api.causey.app" : "https://api.causey.test" }
   permalink "/:slug/"
 
   # Match Jekyll's slugify mode so post titles produce the same paths.

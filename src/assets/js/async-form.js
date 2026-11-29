@@ -22,7 +22,8 @@ const setupAsyncForms = () => {
           body: formData // directly pass the FormData object
         })
           .then(response => {
-            if (response.type == "opaqueredirect" && response.url.endsWith(form.action)) {
+            // Causey's sign-up API answers 204; CloudCannon inboxes answer with a redirect.
+            if (response.ok || (response.type == "opaqueredirect" && response.url.endsWith(form.action))) {
               return response.text()
             } else {
               throw new Error(`Request failed with status: ${response.status}`)
