@@ -7,16 +7,14 @@ categories:
 author_staff_member: cfcf24d9-efd0-4146-9779-34573db33e4e
 date: 2024-03-05 00:00:00
 content_blocks:
-  - _bookshop_name: call-to-action-sendgrid-list
+  - _bookshop_name: call-to-action-signup
     id: get-the-roadmap
     heading: Get the Customer Lifecycle Roadmap
     lower_text: ...and start nurturing your best customers for more revenue.
-    sendgrid_list_name: 2024 Causey Customer Lifecycle Roadmap V2
-    sendgrid_list_id: bb7b3620-c06c-4646-bf65-cc9065cf2d74
+    newsletter: customer-lifecycle-roadmap
     success_message: Thank you! Check your email for the roadmap!
     failure_message: I'm sorry, but something didn't work. Can you refresh and try again?
     submit_button: Get the Roadmap
-    inbox_key: zapier-inbox
     component_theme: Light
 SEO_options:
   title: "Maximizing Revenue in 2024: Four Strategies for Strategy Consultants"

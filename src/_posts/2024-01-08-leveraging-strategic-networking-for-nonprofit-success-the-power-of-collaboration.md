@@ -84,20 +84,15 @@ This guide is packed with valuable insights, including:
   }
 </style>
 
-<form method="post" action="/form-success" data-type="async-form">
+<form method="post" action="{{ site.causey_api_url }}/newsletter_signup/strategic-networking-cheatsheet" data-type="async-form">
   <label>First Name</label>
-  <input type="text" name="first_name" required="" />
+  <input type="text" name="name" required="" />
 
 <label>Email Address</label>
 <input type="email" name="email" required="" />
 
-  <input type="hidden" name="_subject" value="Strategic Networking Cheatsheet" />
-  <input type="hidden" name="_to" value="ricky@causey.app" />
-  <input type="hidden" name="inbox_key" value="zapier-inbox" />
-  <input type="text" name="_gotcha" style="display: none;" />
+  <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" style="display: none;" />
 
-  <input type="hidden" name="_add_to_sendgrid_list" value="Strategic Networking Cheatsheet V2" />
-  <input type="hidden" name="_add_to_sendgrid_list_id" value="73d03cb4-6cc6-4fc7-8870-7469709db069" />
   <input type="hidden" name="_success_message" value="Thank you! Check your email for the cheatsheet!" />
   <input type="hidden" name="_failure_message" value="I'm sorry, but something didn't work. Can you refresh and try again?" />
 

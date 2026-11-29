@@ -1,0 +1,53 @@
+<div
+  class="{{c}}__inner-wrapper
+			component"
+  {%
+  if
+  include.id
+  %}id="{{include.id}}"
+  {%
+  endif
+  %}
+>
+  <h2 class="{{c}}__heading">{{ include.heading }}</h2>
+  {% if include.lower_text %}
+  <p class="{{c}}__content">{{ include.lower_text }}</p>
+  {% endif %}
+  <form
+    class="{{c}}__mailing-list"
+    action="{{ site.causey_api_url }}/newsletter_signup/{{ include.newsletter }}"
+    data-type="async-form"
+    method="post"
+  >
+    <input
+      class="{{c}}__first-name-input"
+      type="text"
+      name="name"
+      required
+      placeholder="First name"
+      aria-label="First name"
+    />
+    <input
+      class="{{c}}__email-input"
+      type="email"
+      name="email"
+      placeholder="Email"
+      aria-label="Email"
+      required
+    />
+    <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" style="display: none" />
+    <input
+      type="hidden"
+      name="_success_message"
+      value="{{ include.success_message }}"
+    />
+    <input
+      type="hidden"
+      name="_failure_message"
+      value="{{ include.failure_message }}"
+    />
+
+    {% bookshop button label=include.submit_button variant='Filled' submit=true
+    %}
+  </form>
+</div>
