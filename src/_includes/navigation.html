@@ -1,7 +1,7 @@
 {% assign c = "c-navigation" %}
 {% assign nav = site.data.navigation %}
 
-<div id="js-nav"
+<header id="js-nav"
 	 class="{{c}}
 	 		{% if page.url == "/" %}
 		 		{{c}}--home
@@ -9,7 +9,7 @@
 	 {% if nav.background_image %}
 		 style="background-image: url('{{ nav.background_image }}')"
 	 {% endif %}>
-	<div class="{{c}}__inner-wrapper">
+	<nav class="{{c}}__inner-wrapper" aria-label="Main">
 		{% if nav.logo_image %}
 			<a class="{{c}}__logo" href="/">
 				<img src="{{ nav.logo_image }}" alt="{{ site.data.general_settings.website_name }}" />
@@ -31,20 +31,18 @@
 			{% endfor %}
 
 			<li class="{{c}}__item-wrapper {{c}}__item-wrapper--mobile">
-				<a id="js-mobile-toggle"
+				<button type="button" id="js-mobile-toggle"
 				   class="{{c}}__item
 						  {{c}}__item--mobile-toggle"
-				   href="#"
-				   role="button"
 				   aria-controls="js-nav"
 				   aria-expanded="false"
 				   aria-label="Menu">
 				   <span class="{{c}}__label" aria-hidden="true">☰</span>
-				</a>
+				</button>
 			</li>
 		</ul>
-	</div>
-</div>
+	</nav>
+</header>
 
 <script>
 	const navToggle = document.getElementById('js-mobile-toggle');
