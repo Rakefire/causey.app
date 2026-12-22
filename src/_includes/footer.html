@@ -1,5 +1,5 @@
 {% assign c = "c-footer" %} {% assign footer = site.data.footer %}
-<div class="{{c}}">
+<footer class="{{c}}">
   <div class="{{c}}__logo"><a href="/"><img src="/images/nav-logo.svg" alt="Causey" /></a></div>
   <div class="{{c}}__columns">
     {% for column in footer.link_columns %}
@@ -70,4 +70,4 @@
     <p>© {{ site.time | date: '%Y' }} Causey</p>
     <p><a href="/terms/">Terms</a> <a href="/privacy/">Privacy</a> <a href="/security/">Security</a></p>
   </div>
-</div>
+</footer>

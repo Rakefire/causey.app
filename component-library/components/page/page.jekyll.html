@@ -4,7 +4,8 @@
     {% assign block_count = 0 %}
     {% for block in include.content_blocks %}
         {% assign c = block._bookshop_name | prepend: 'c-' %}
-        <div class="{{c}} 
+        {% if block._bookshop_name == "divider" %}{% assign tag = "div" %}{% else %}{% assign tag = "section" %}{% endif %}
+        <{{tag}} class="{{c}} 
                     component-wrapper
                     {% if block.component_theme %}
                         component-wrapper--{{ block.component_theme | slugify }}
@@ -12,7 +13,7 @@
                         component-wrapper--light
                     {% endif %}">
             {% bookshop {{block._bookshop_name}} bind=block %}
-        </div>
+        </{{tag}}>
         {% assign block_count = block_count | plus: 1 %}
     {% endfor %}
 
