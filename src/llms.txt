@@ -15,13 +15,22 @@ Markdown versions of every page are available at `/path/index.md` (URL-suffix co
 
 - [Home](/index.md): Strategic planning software for nonprofits.
 - [About Causey](/about/index.md): Built by a team with 25+ years of nonprofit strategic planning experience.
+- [Planning cohorts](/cohorts/index.md): A living plan for every organization in a funder- or consultant-led planning cohort.
+- [Causey for SBDCs](/sbdc/index.md): Strategic planning for small business development center networks.
 - [Pricing](/pricing/index.md): Transparent tiers with unlimited users — Basic, Lite, Core, Solid.
 - [Causey Basic](/causey-basic-tier/index.md): The entry tier ($30/month) for solo planners.
 - [Boost](/boost/index.md): Boost packages for accelerated implementation.
 - [Brand Assets](/brand-assets/index.md): Logos, colors, brand kit for partners.
+- [Timeline Generator](/causey-timeline/index.md): Free tool that turns a strategic plan into a visual timeline.
 - [Contact Us](/contact/index.md): Get in touch with the Causey team.
+- [Security](/security/index.md): How to report a vulnerability, and how Causey protects your data.
 - [Privacy Policy](/privacy/index.md): How Causey handles your data.
 - [Terms](/terms/index.md): Terms of service.
+- [Affiliate Partner Agreement](/affiliate-partner-agreement/index.md): Terms of the referral program.
+
+## Help docs
+
+- [Causey help center](https://help.causey.app/llms.txt): Index of the how-to articles for using Causey.
 
 ## Agent skills
 
@@ -31,6 +40,7 @@ Markdown versions of every page are available at `/path/index.md` (URL-suffix co
 
 ## Blog
 
+- [All posts](/blog/index.md): The Causey blog, newest first.
 {% assign posts = site.posts | sort: "date" | reverse %}
 {% for post in posts %}{% unless post.published == false %}{% unless post.SEO_options.prevent_indexing %}- [{{ post.title }}]({{ post.url }}index.md){% if post.SEO_options.description %}: {{ post.SEO_options.description }}{% elsif post.blurb %}: {{ post.blurb }}{% endif %}
 {% endunless %}{% endunless %}{% endfor %}

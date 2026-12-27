@@ -80,7 +80,8 @@ Post-build output (run after the site is written):
   year, so a changed file must keep going through this (no hard-coded `?v=`)
 - `plugins/builders/html_minifier.rb` — compresses HTML (skipped in watch mode)
 - `plugins/builders/markdown_for_agents.rb` — writes a `.md` twin of each page
-  for Cloudflare's `Accept: text/markdown` rewrite
+  for Cloudflare's `Accept: text/markdown` rewrite (edge rules:
+  `docs/cloudflare-agent-rules.md`)
 - `plugins/builders/agent_skills.rb` — `/.well-known/agent-skills/` from
   `src/_data/agent_skills.yml`
 - `plugins/builders/api_catalog.rb` — `/.well-known/api-catalog`
