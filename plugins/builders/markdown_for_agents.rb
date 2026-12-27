@@ -1,76 +1,56 @@
 require "reverse_markdown"
 require "nokogiri"
-require "fileutils"
 
 # Pre-generates a `.md` twin for every `.html` page in the build output, so
 # Cloudflare can URL-rewrite `Accept: text/markdown` requests to the markdown
-# version. Pairs with a Cloudflare Transform Rule on the edge.
+# version. Pairs with Cloudflare Transform Rules: docs/cloudflare-agent-rules.md.
 class Builders::MarkdownForAgents < SiteBuilder
-  SKIP_PATHS = ["/_bridgetown/"].freeze
+  # Controls, decoration and page furniture that mean nothing as text.
+  JUNK = "nav, footer, script, style, noscript, link, svg, form, label, button, input, " \
+    "[aria-hidden=true], [class$=__anchor-link], a[title='Copy link'], img[alt=''], img:not([alt])".freeze
 
   def build
     hook :site, :post_write do
-      generate_twins
+      count = Dir.glob(File.join(site.config["destination"], "**", "*.html")).count do |path|
+        next if path.include?("/_bridgetown/")
+
+        md = markdown_for(File.read(path))
+        File.write(path.sub(/\.html\z/, ".md"), md) if md
+      end
+
+      Bridgetown.logger.info "MarkdownForAgents:", "wrote #{count} .md twin(s)"
     end
   end
 
   private
 
-  def generate_twins
-    dest = site.config["destination"]
-    posts_by_url = blog_post_sources_by_url
+  def markdown_for(html)
+    doc = Nokogiri::HTML(html)
 
-    count = 0
-    Dir.glob(File.join(dest, "**", "*.html")).each do |html_path|
-      relative = html_path.sub("#{dest}/", "/")
-      next if SKIP_PATHS.any? { |p| relative.include?(p) }
-
-      md = build_markdown_for(html_path, relative, posts_by_url)
-      next if md.nil? || md.empty?
-
-      md_path = html_path.sub(/\.html\z/, ".md")
-      File.write(md_path, md)
-      count += 1
+    # The edge rewrites every "/" URL, so a redirect stub without a twin is a 404 there.
+    if (refresh = doc.at_css('meta[http-equiv="refresh"]'))
+      return "# This page has moved\n\nIt is now at <#{absolute(refresh["content"][/url=(.+)\z/, 1])}>.\n"
     end
 
-    Bridgetown.logger.info "MarkdownForAgents:", "wrote #{count} .md twin(s)"
-  end
+    main = doc.at_css("main") || doc.at_css("article") || doc.at_css("body")
+    return unless main
 
-  # For blog posts, prefer the original markdown source.
-  # For everything else, convert the rendered HTML body to markdown.
-  def build_markdown_for(html_path, relative, posts_by_url)
-    permalink_dir = File.dirname(relative)
-    permalink_dir = "/" if relative.end_with?("/index.html") && permalink_dir != "/"
-    url_key = relative.sub(/index\.html\z/, "")
-
-    if (source_md = posts_by_url[url_key])
-      strip_frontmatter(File.read(source_md))
-    else
-      html = File.read(html_path)
-      # Skip redirect-stub pages (e.g. from jekyll-redirect-from / archives_and_redirects).
-      return nil if html.include?('http-equiv="refresh"')
-      doc = Nokogiri::HTML(html)
-      doc.css("nav, footer, script, style, noscript, link, header").remove
-      main = doc.at_css("main") || doc.at_css("article") || doc.at_css("body")
-      return nil unless main
-      ReverseMarkdown.convert(main.inner_html, unknown_tags: :bypass, github_flavored: true).strip + "\n"
+    main.css(JUNK).remove
+    main.css("dt").each { _1.name = "h3" }
+    main.css("dd").each { _1.name = "p" }
+    main.css("li > span + span").each { _1.prepend_child(": ") }
+    main.css("figcaption:has(> span)").each { |el| el.content = el.element_children.map { _1.text.strip }.join(", ") }
+    main.css("[href], [src]").each do |el|
+      %w[href src].each { |attr| el[attr] = absolute(el[attr]) if el[attr] }
     end
+
+    md = ReverseMarkdown.convert(main.inner_html, unknown_tags: :bypass, github_flavored: true)
+      .gsub("&nbsp;", " ")
+      .gsub(/^( *)- *\n\s+(?=\S)/, '\1- ')       # "- " alone on a line, its text on the next
+      .gsub(/(\]\([^)\s]*\))(?=\[)/, '\1 ')      # links that sit side by side
+      .strip
+    "#{md}\n" unless md.empty?
   end
 
-  def blog_post_sources_by_url
-    site.collections.posts.resources.each_with_object({}) do |resource, hash|
-      next unless resource.relative_url && resource.path
-      hash[resource.relative_url] = resource.path.to_s
-    end
-  rescue StandardError => e
-    Bridgetown.logger.warn "MarkdownForAgents:", "could not enumerate post sources: #{e.message}"
-    {}
-  end
-
-  def strip_frontmatter(content)
-    return content unless content.start_with?("---")
-    parts = content.split(/^---\s*$/, 3)
-    return content if parts.length < 3
-    parts[2].lstrip
-  end
+  def absolute(url) = url.match?(%r{\A/(?!/)}) ? "#{site.config.url}#{url}" : url
 end

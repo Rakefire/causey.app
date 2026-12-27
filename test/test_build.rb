@@ -104,8 +104,41 @@ class TestBuild < Bridgetown::Test
       end)
     end
 
+    it "points agents at llms.txt" do
+      assert_none(PAGES.filter_map do |file, doc|
+        next if doc.at_css('meta[name="robots"][content*="noindex"]')
+
+        file.delete_prefix(OUTPUT) unless doc.at_css('head link[rel="describedby"][href="/llms.txt"]')
+      end)
+    end
+
+    it "keeps exactly one <main>, well inside an agent's 100,000-character read" do
+      assert_none(PAGES.filter_map do |file, doc|
+        html = File.read(file)
+        "#{file.delete_prefix(OUTPUT)}: #{html.size} chars" unless doc.css("main").one? && html.size < 100_000
+      end)
+    end
+
     it "advertises the feed for readers" do
       expect(HTML[File.join(OUTPUT, "index.html")].at_css('link[rel="alternate"][type="application/atom+xml"]')).wont_be_nil
+    end
+  end
+
+  describe "markdown twins" do
+    # The edge rewrites every "/" URL to its index.md, redirect stubs included.
+    it "exist for every page and redirect, opening with an H1" do
+      assert_none(HTML.keys.grep(%r{/index\.html\z}).filter_map do |file|
+        next if file.include?("/startupranking") # a site-verification token, not a page
+
+        twin = file.sub(/html\z/, "md")
+        twin.delete_prefix(OUTPUT) unless File.file?(twin) && File.read(twin).match?(/\A# \S.*\n\n\S/)
+      end)
+    end
+
+    it "carry no template leftovers, empty images or relative links" do
+      junk = /\{\{|\{%|\{:|&nbsp;|<style|<form|!\[\]|\]\(\/|\)\[/
+      twins = HTML.keys.map { _1.sub(/html\z/, "md") }.select { File.file?(_1) }
+      assert_none(twins.filter_map { |twin| "#{twin.delete_prefix(OUTPUT)}: #{$&}" if File.read(twin).match(junk) })
     end
   end
 
@@ -149,6 +182,17 @@ class TestBuild < Bridgetown::Test
       get "/robots.txt"
       expect(last_response.body).must_include "Sitemap: #{LIVE}/sitemap.xml"
       expect(last_response.body).wont_match %r{^Disallow: /\s*$}
+    end
+
+    it "keeps Content-Signal inside the User-agent group" do
+      get "/robots.txt"
+      expect(last_response.body).must_match(/^User-agent: \*\n(?:.+\n)*Content-Signal: ai-train=yes, search=yes, ai-input=yes$/)
+    end
+
+    it "links only to files that exist from llms.txt" do
+      links = File.read(File.join(OUTPUT, "llms.txt")).scan(/\]\((\/[^)]+)\)/).flatten
+      expect(links).wont_be_empty
+      assert_none(links.reject { File.file?(File.join(OUTPUT, _1)) })
     end
 
     it "serves llms.txt" do
