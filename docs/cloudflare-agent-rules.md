@@ -1,16 +1,14 @@
 # Cloudflare rules for AI agents
 
-**Status: proposed, not applied.** These rules live only in the Cloudflare
-dashboard (zone `causey.app`, Pro plan). Update this line once they are live.
+**Status: live since 2026-12-27.** These rules live only in the Cloudflare
+dashboard (zone `causey.app`, Pro plan). Change them there and here together.
 
-Deploy the site first. Redirect stubs (`/sign-up/`, `/pci-compliance/`, old post
-URLs) get a Markdown twin in the same change as this doc, so every `/` page has
-one. Until then a Markdown request for a stub is a 404 (it is today, under the
-current rule) and rule 2 would link to 404s.
+Every `/` page needs a Markdown twin, redirect stubs (`/sign-up/`, old post URLs)
+included: without one, a Markdown request is a 404 and rule 2 links to a 404.
 
 ## 1. URL rewrite: serve the Markdown twin
 
-Rules > Overview > URL Rewrite Rules. Edit the existing `text/markdown` rule.
+Rules > Overview > URL Rewrite Rules. Rule "Markdown for agents (Accept: text/markdown -> index.md)".
 
 Filter:
 
@@ -43,7 +41,7 @@ gets HTML although it prefers Markdown. Comparing them needs a Snippet or Worker
 
 ## 2. Response headers on HTML pages
 
-Rules > Overview > Response Header Transform Rules. New rule, "Agent headers on
+Rules > Overview > Response Header Transform Rules. Rule "Agent headers on
 www HTML pages".
 
 Filter:
@@ -65,7 +63,7 @@ concat("<", http.request.uri.path, "index.md>; rel=\"alternate\"; type=\"text/ma
 
 ## 3. Response headers on Markdown pages
 
-New rule, "Agent headers on www Markdown twins".
+Rule "Agent headers on www Markdown twins".
 
 Filter:
 
@@ -102,10 +100,6 @@ concat("<https://www.causey.app", substring(http.request.uri.path, 0, -8), ">; r
   matches `/uploads/help/*.pdf`; no path matches both it and these rules.
 - **No content-type test.** The path already tells HTML from Markdown.
 - **No regex.** `matches` needs Business ([operators][ops]).
-- **If the editor rejects `http.response.code`:** the docs say response fields
-  depend on "the exact Cloudflare feature and your Cloudflare plan"
-  ([field][code]) and don't list which. Drop that line; the only cost is the
-  headers also appearing on 404s.
 
 ## Edge cache
 
@@ -151,7 +145,6 @@ Every 200 should still list `Vary: Accept-Encoding` too. Then run the
 [rules]: https://developers.cloudflare.com/ruleset-engine/about/rules/#field-values-during-rule-evaluation
 [resp]: https://developers.cloudflare.com/rules/transform/response-header-modification/
 [ops]: https://developers.cloudflare.com/ruleset-engine/rules-language/operators/
-[code]: https://developers.cloudflare.com/ruleset-engine/rules-language/fields/reference/http.response.code/
 [blog]: https://blog.cloudflare.com/introducing-transform-rules-with-url-rewriting-at-the-edge/
 [keys]: https://developers.cloudflare.com/cache/how-to/cache-keys/
 [cc]: https://developers.cloudflare.com/cache/concepts/cache-control/
